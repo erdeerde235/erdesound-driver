@@ -140,6 +140,17 @@ Return Value:
 } // BufferSize
 
 //=============================================================================
+// eReDeSound loopback ring buffer.
+// Render data written to Speakers (eReDeSound) is appended here by CopyTo;
+// capture data for Microphone (eReDeSound) is read from here by CopyFrom.
+// Single producer (render) / single consumer (capture), lock-free.
+#define EREDE_LOOPBACK_SIZE  (512 * 1024)
+#define EREDE_LOOPBACK_MASK  (EREDE_LOOPBACK_SIZE - 1)
+static UCHAR        g_EredeLoopback[EREDE_LOOPBACK_SIZE];
+static volatile LONG g_EredeLoopWrite = 0;
+static volatile LONG g_EredeLoopRead  = 0;
+
+//=============================================================================
 _Use_decl_annotations_
 STDMETHODIMP_(void)
 CMiniportWaveCyclicStreamMSVAD::CopyFrom
@@ -169,9 +180,30 @@ Return Value:
 
 --*/
 {
-    UNREFERENCED_PARAMETER(Destination);
     UNREFERENCED_PARAMETER(Source);
-    UNREFERENCED_PARAMETER(ByteCount);
+
+    if (m_fCapture)
+    {
+        PUCHAR dst = (PUCHAR) Destination;
+        ULONG  i   = 0;
+
+        while (i < ByteCount)
+        {
+            LONG r = g_EredeLoopRead;
+            LONG w = g_EredeLoopWrite;
+
+            if (r == w)
+            {
+                // Ring empty: fill the rest with silence.
+                RtlZeroMemory(dst + i, ByteCount - i);
+                break;
+            }
+
+            dst[i] = g_EredeLoopback[r & EREDE_LOOPBACK_MASK];
+            InterlockedIncrement(&g_EredeLoopRead);
+            i++;
+        }
+    }
 } // CopyFrom
 
 //=============================================================================
@@ -205,6 +237,27 @@ Return Value:
 )
 {
     UNREFERENCED_PARAMETER(Destination);
+
+    if (!m_fCapture)
+    {
+        PUCHAR src = (PUCHAR) Source;
+
+        for (ULONG i = 0; i < ByteCount; i++)
+        {
+            LONG w = g_EredeLoopWrite;
+            g_EredeLoopback[w & EREDE_LOOPBACK_MASK] = src[i];
+            InterlockedIncrement(&g_EredeLoopWrite);
+        }
+
+        // If capture is not running, do not let the read pointer
+        // fall more than half a ring behind the write pointer.
+        LONG lag = g_EredeLoopWrite - g_EredeLoopRead;
+        if (lag > (EREDE_LOOPBACK_SIZE / 2))
+        {
+            InterlockedExchange(&g_EredeLoopRead,
+                                g_EredeLoopWrite - (EREDE_LOOPBACK_SIZE / 2));
+        }
+    }
 
     m_SaveData.WriteData((PBYTE) Source, ByteCount);
 } // CopyTo

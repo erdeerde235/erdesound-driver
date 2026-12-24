@@ -682,6 +682,15 @@ Return Value:
 // CMiniportWaveCyclicStreamMSVAD IMiniportWaveCyclicStream
 //=============================================================================
 
+// eReDeSound loopback ring: render DMA -> ring -> capture DMA.
+#define EREDE_RING_SIZE (512 * 1024)
+#define EREDE_RING_MASK (EREDE_RING_SIZE - 1)
+static UCHAR g_EredeRing[EREDE_RING_SIZE];
+static volatile LONG g_EredeRingWrite = 0;
+static volatile LONG g_EredeRingRead = 0;
+static volatile LONG g_EredeRenderLastPos = -1;
+static volatile LONG g_EredeCaptureLastPos = -1;
+
 //=============================================================================
 STDMETHODIMP
 CMiniportWaveCyclicStreamMSVAD::GetPosition
@@ -756,6 +765,67 @@ Return Value:
         // DMA is inactive so just return the current DMA position.
         //
         *Position = m_ulDmaPosition;
+    }
+
+    // eReDeSound loopback at the DMA buffer level (WASAPI RT path).
+    if (m_fDmaActive && m_pvDmaBuffer && m_ulDmaBufferSize)
+    {
+        PUCHAR dma = (PUCHAR) m_pvDmaBuffer;
+        ULONG size = m_ulDmaBufferSize;
+        ULONG pos = m_ulDmaPosition % size;
+
+        if (!m_fCapture)
+        {
+            // Harvest bytes the play cursor just passed into the ring.
+            LONG last = g_EredeRenderLastPos;
+            if (last >= 0 && (ULONG) last < size && (ULONG) last != pos)
+            {
+                ULONG i = (ULONG) last;
+                ULONG guard = 0;
+                while (i != pos && guard < size)
+                {
+                    LONG w = g_EredeRingWrite;
+                    g_EredeRing[w & EREDE_RING_MASK] = dma[i];
+                    InterlockedIncrement(&g_EredeRingWrite);
+                    i = (i + 1) % size;
+                    guard++;
+                }
+                // Keep the ring from lagging too far behind.
+                LONG lag = g_EredeRingWrite - g_EredeRingRead;
+                if (lag > EREDE_RING_SIZE / 2)
+                {
+                    InterlockedExchange(&g_EredeRingRead,
+                        g_EredeRingWrite - EREDE_RING_SIZE / 2);
+                }
+            }
+            InterlockedExchange(&g_EredeRenderLastPos, (LONG) pos);
+        }
+        else
+        {
+            // Fill the region ahead of the capture cursor from the ring.
+            LONG last = g_EredeCaptureLastPos;
+            if (last >= 0 && (ULONG) last < size && (ULONG) last != pos)
+            {
+                // Bytes consumed since last call = bytes to refill ahead.
+                ULONG consumed = (pos + size - (ULONG) last) % size;
+                ULONG start = (pos + consumed) % size;
+                for (ULONG n = 0; n < consumed; n++)
+                {
+                    ULONG idx = (start + n) % size;
+                    LONG r = g_EredeRingRead;
+                    if (r != g_EredeRingWrite)
+                    {
+                        dma[idx] = g_EredeRing[r & EREDE_RING_MASK];
+                        InterlockedIncrement(&g_EredeRingRead);
+                    }
+                    else
+                    {
+                        dma[idx] = 0;
+                    }
+                }
+            }
+            InterlockedExchange(&g_EredeCaptureLastPos, (LONG) pos);
+        }
     }
 
     return STATUS_SUCCESS;
@@ -1091,5 +1161,6 @@ Return Value:
         pMiniport->m_Port->Notify(pMiniport->m_ServiceGroup);
     }
 } // TimerNotify
+
 
 

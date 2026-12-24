@@ -16,7 +16,7 @@ Abstract:
 #define _MSVAD_PCMEX_H_
 
 // Pin properties.
-#define MAX_OUTPUT_STREAMS          0       // Number of capture streams.
+#define MAX_OUTPUT_STREAMS          1       // Number of capture streams.
 #define MAX_INPUT_STREAMS           1       // Number of render streams.
 #define MAX_TOTAL_STREAMS           MAX_OUTPUT_STREAMS + MAX_INPUT_STREAMS                      
 
@@ -70,4 +70,5 @@ enum
 };
 
 #endif
+
 

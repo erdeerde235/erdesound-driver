@@ -17,7 +17,7 @@ Abstract:
 
 #define VER_FILETYPE                VFT_DRV
 #define VER_FILESUBTYPE             VFT2_DRV_SOUND
-#define VER_FILEDESCRIPTION_STR     "FxSound Audio Enhancer"
+#define VER_FILEDESCRIPTION_STR     "eReDeSound"
 
 #define VER_INTERNALNAME_STR        "fxvad.sys"
 #define VER_ORIGINALFILENAME_STR    "fxvad.sys"
@@ -35,11 +35,12 @@ Abstract:
 #define VER_PRODUCTVERSION_STR      VER_FILEVERSION_STR
 
 #undef VER_PRODUCTNAME_STR
-#define VER_PRODUCTNAME_STR         "FxSound"
+#define VER_PRODUCTNAME_STR         "eReDeSound"
 
 101 ICON "fxsound.ico"
 
 #include "common.ver"
+
 
 
 

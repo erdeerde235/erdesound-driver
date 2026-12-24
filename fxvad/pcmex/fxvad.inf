@@ -7,22 +7,22 @@ Signature="$CHICAGO$"
 Class=MEDIA
 Provider=%FXMN%
 ClassGUID={4d36e96c-e325-11ce-bfc1-08002be10318}
-DriverVer = 11/02/2026,14.1.0.0
+DriverVer = 12/24/2026,14.2.0.0
 CatalogFile.NTx86=fxvadNTx86.cat
 CatalogFile.NTAMD64=fxvadNTAMD64.cat
 CatalogFile.NTARM64=fxvadNTARM64.cat  ; Added for ARM64 support
 PnpLockDown=1
 
 [Manufacturer]
-%MfgName%=DFX,NTamd64,NTx86,NTarm64
+%MfgName%=DFX,NTamd64.10.0...16299,NTx86.10.0...16299,NTarm64.10.0...16299
 
-[DFX.NTx86]
+[DFX.NTx86.10.0...16299]
 %DFX_Device.DeviceDesc%=DFX_Device,Root\%DEV_NAME%,*%DEV_NAME%
 
-[DFX.NTamd64]
+[DFX.NTamd64.10.0...16299]
 %DFX_Device.DeviceDesc%=DFX_Device,Root\%DEV_NAME%,*%DEV_NAME%
 
-[DFX.NTarm64]  ; Added for ARM64 support
+[DFX.NTarm64.10.0...16299]  ; Added for ARM64 support
 %DFX_Device.DeviceDesc%=DFX_Device,Root\%DEV_NAME%
 
 ;-----------------------------------------------------------------------------
@@ -40,7 +40,7 @@ AddProperty=DFX_1AddPropertySection
 [DFX_Device.NT.Interfaces]
 AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Wave%,DFX_Device.I.Wave
 AddInterface=%KSCATEGORY_RENDER%,%KSNAME_Wave%,DFX_Device.I.Wave
-;AddInterface=%KSCATEGORY_CAPTURE%,%KSNAME_Wave%,DFX_Device.I.Wave
+AddInterface=%KSCATEGORY_CAPTURE%,%KSNAME_Wave%,DFX_Device.I.Wave
 AddInterface=%KSCATEGORY_AUDIO%,%KSNAME_Topology%,DFX_Device.I.Topo
 
 [DFX_Device.NT.Services]
@@ -51,7 +51,7 @@ DisplayName=%DFX_Device.SvcDesc%
 ServiceType=1
 StartType=3
 ErrorControl=1
-ServiceBinary=%10%\system32\drivers\fxvad.sys
+ServiceBinary=%13%\fxvad.sys
 ;-----------------------------------------------------------------------------
 ;
 ; Common registry data
@@ -100,6 +100,7 @@ DeviceVendorWebSite,,,,"http://www.fxsound.com";
 ;;
 [OEMSettingsOverride.AddReg]
 HKR,"EP\\0", %PKEY_AudioEndpoint_Association%,,%KSNODETYPE_SPEAKER%
+HKR,"EP\\1", %PKEY_AudioEndpoint_Association%,,%KSNODETYPE_MICROPHONE%
 ; Should set 48khz, 2 channel, 16 bits
 ;HKR,"EP\\0", %PKEY_AudioEngine_OEMFormat%, 0x00000001, 41,00,00,00,28,00,00,00,FE,FF,02,00,80,BB,00,00,00,EE,02,00,04,00,10,00,16,00,10,00,03,00,00,00,01,00,00,00,00,00,10,00,80,00,00,AA,00,38,9B,71
 ;HKR,"EP\\0", %PKEY_AudioEndpoint_ControlPanelProvider%,,%AUDIOENDPOINT_EXT_UI_CLSID%
@@ -113,7 +114,7 @@ HKR,"EP\\0", %PKEY_AudioEndpoint_Association%,,%KSNODETYPE_SPEAKER%
 ;
 ;-----------------------------------------------------------------------------
 [SourceDisksNames]
-222="FxSound Driver Disc","",222
+222="eReDeSound Driver Disc","",222
 
 [SourceDisksFiles]
 fxvad.sys=222
@@ -125,7 +126,7 @@ fxvad.sys=222
 fxvad.sys=222
 
 [DestinationDirs]
-DFX_Device.CopyList=10,system32\drivers
+DFX_Device.CopyList=13
 
 [DFX_Device.CopyList]
 fxvad.sys
@@ -133,36 +134,43 @@ fxvad.sys
 ;  Strings
 ;======================================================
 [Strings]
-FXMN="FxSound"
-MfgName="FxSound"
+FXMN="eRDe"
+MfgName="eRDe"
 
 DEV_NAME="FXVAD"
-DFX_Device.DeviceDesc="FxSound Audio Enhancer"
-DFX_Device.SvcDesc="FxSound Audio Enhancer"
+DFX_Device.DeviceDesc="eReDeSound"
+DFX_Device.SvcDesc="eReDeSound"
 
-DFX_1_Icon_File="%10%\fxvad.sys,-101"
+DFX_1_Icon_File="%13%\fxvad.sys,-101"
 
-DFX_Device.Wave.szPname="FxSound Audio Enhancer"
-DFX_Device.Topo.szPname="FxSound Audio Enhancer Topology"
-DFX_Device_MIDI="FxSound Audio Enhancer -> Midi Device"
+DFX_Device.Wave.szPname="eReDeSound"
+DFX_Device.Topo.szPname="eReDeSound Topology"
+DFX_Device_MIDI="eReDeSound -> Midi Device"
 
 Proxy.CLSID="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
 KSCATEGORY_AUDIO="{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
 KSCATEGORY_RENDER="{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
 KSCATEGORY_CAPTURE="{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
 
-KSNAME_Wave="FxSound Wave"
-KSNAME_Topology="FxSound Topology"
+KSNAME_Wave="eReDeSound Wave"
+KSNAME_Topology="eReDeSound Topology"
 
 GUID.DSPEAKERS="{6518B5E9-772E-48E2-B110-1752F65934E8}"
-Name.DSPEAKERS="FxSound Speakers"
+Name.DSPEAKERS="eReDeSound Speakers"
 MediaCategories="SYSTEM\CurrentControlSet\Control\MediaCategories"
 
 REG_BINARY="0x00000001"
 KSNODETYPE_SPEAKER  = "{DFF21CE1-F70F-11D0-B917-00A0C9223196}"
+KSNODETYPE_MICROPHONE = "{DFF21CE2-F70F-11D0-B917-00A0C9223196}"
 PKEY_AudioEndpoint_ControlPanelProvider = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},1"
 PKEY_AudioEndpoint_Association          = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},2"
 PKEY_AudioEngine_OEMFormat              = "{E4870E26-3CC5-4CD2-BA46-CA0A9A70ED04},3"
 
 AUDIOENDPOINT_EXT_UI_CLSID = "{6C57B2A2-91F5-4b90-93D5-FAB82485ECA6}"
 ;AUDIOENDPOINT_EXT_UI_CLSID = "{31A53A7B-E0D8-4f99-B950-F6C8F25E6731}"
+
+
+
+
+
+

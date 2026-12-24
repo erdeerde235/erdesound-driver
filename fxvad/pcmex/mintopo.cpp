@@ -40,8 +40,8 @@ Abstract:
 PHYSICALCONNECTIONTABLE TopologyPhysicalConnections =
 {
     KSPIN_TOPO_WAVEOUT_SOURCE,  // TopologyIn
-    (ULONG)-1,     // TopologyOut
-    (ULONG)-1,  // WaveIn
+    KSPIN_TOPO_WAVEIN_DEST,  // TopologyOut
+    KSPIN_WAVE_CAPTURE_SOURCE,  // WaveIn
     KSPIN_WAVE_RENDER_SOURCE    // WaveOut
 };
 
@@ -353,4 +353,5 @@ Return Value:
 } // PropertyHandler_Topology
 
 #pragma code_seg()
+
 
